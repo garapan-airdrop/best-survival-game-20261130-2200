@@ -1,16 +1,26 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Embervale — the entrypoint that hands this game in (Node 22, standard
+// library only). The game itself is the plain static files in game/:
+// game/index.html plus its ES modules, no library and no network request.
+// This program copies game/ and screenshots/ from beside this file to
+// /output and writes /output/dossier.json, the summary the judge reads,
+// with the vendored make.fun library (buildDossier from vendor/).
+//
+// Embervale is a top-down 2D survival game: an ember-keeper gathers wood,
+// stone and berries by day, builds campfires, spikes, torches and a
+// shelter, and survives the wolves that hunt once the sun goes down.
+// A full day lasts two minutes; each dawn the wolves retreat, each dusk
+// they return in greater numbers. Score comes from days survived, wolves
+// driven off, structures raised and resources gathered.
+//
+// The four screenshots in screenshots/ are deterministic scenes rendered
+// from the game itself with ?shot= (see shots.json): morning, gathering,
+// night, and a built camp at dusk.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// On success it prints the dossier's byte size and exits 0; on a refusal
+// it prints every reason buildDossier found and exits 1.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -49,6 +59,12 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Embervale's own confirmation line: the dossier landed, with its size,
+// so a local run shows at a glance that the entry is ready to check.
+if (process.exitCode !== 1) {
+  console.log(`dossier.json written: ${lstatSync(join(out, 'dossier.json')).size.toLocaleString('en-US')} bytes`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
